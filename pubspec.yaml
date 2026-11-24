@@ -32,6 +32,7 @@ flutter:
     - assets/images/logo_sekolah.png
     - assets/images/logo_disdik.png
     - assets/images/logo_lebah.png
+    - assets/images/logo_lebah.gif
 
 flutter_native_splash:
   color: "#29B6F6"                         # Warna biru senada dengan SplashScreen Anda

@@ -186,7 +186,7 @@ class _SplashScreenState extends State<SplashScreen>
                           ],
                         ),
                         child: Image.asset(
-                          'assets/images/logo_lebah.png',
+                          'assets/images/logo_lebah.gif',
                           width: 120,
                           height: 120,
                           fit: BoxFit.contain,
