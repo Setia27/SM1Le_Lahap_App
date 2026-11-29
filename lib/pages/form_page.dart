@@ -11,6 +11,7 @@ import '../services/camera_service.dart';
 import '../services/pdf_generator.dart';
 import '../services/session_service.dart';
 import '../services/supabase_service.dart';
+import '../services/sesuaikan_foto.dart';
 
 import '../widgets/about_dialog_widget.dart';
 import '../widgets/cetak_periode_sheet.dart';
@@ -170,29 +171,50 @@ class _FormPageState extends State<FormPage> {
     // Jika pengguna menutup menu tanpa memilih apa-apa
     if (dariKamera == null) return;
 
-    // Memanggil fungsi dari CameraService sesuai pilihan user
-    final hasil = dariKamera
-        ? await CameraService.ambilDariKamera()
-        : await CameraService.ambilDariGaleri();
+      final hasil = dariKamera
+      ? await CameraService.ambilDariKamera()
+      : await CameraService.ambilDariGaleri();
 
-    if (hasil != null) {
-      setState(() {
-        _lampiranFotoNama = hasil.namaFile;
-        _lampiranFotoBytes = hasil.bytes;
-      });
+  // Pastikan pengecekan null berada di paling luar sebelum mengakses hasil.bytes
+  if (hasil != null) {
+    Uint8List finalBytes = hasil.bytes;
+
+    // Jika dari galeri, buka halaman penyesuaian posisi gambar
+    if (!dariKamera) {
       if (!mounted) return;
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text(
-            dariKamera
-                ? 'Foto dari kamera berhasil diambil dan dikompres!'
-                : 'Foto dari galeri berhasil dipilih dan dikompres!',
+      final Uint8List? gambarDisesuaikan = await Navigator.push<Uint8List>(
+        context,
+        MaterialPageRoute(
+          builder: (context) => DialogSesuaikanFoto(
+            imageBytes: hasil.bytes,
+            aspectRatio: 245 / 125, 
           ),
         ),
       );
-    }
-  }
 
+      // Jika pengguna menekan tombol kembali (batal), hentikan proses
+      if (gambarDisesuaikan == null) return;
+      finalBytes = gambarDisesuaikan;
+    }
+
+    // Simpan hasil akhir (baik dari kamera maupun yang sudah digeser dari galeri)
+    setState(() {
+      _lampiranFotoNama = hasil.namaFile;
+      _lampiranFotoBytes = finalBytes;
+    });
+
+    if (!mounted) return;
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        content: Text(
+          dariKamera
+              ? 'Foto dari kamera berhasil diambil dan dikompres!'
+              : 'Foto dari galeri berhasil disesuaikan!',
+        ),
+      ),
+    );
+  }
+} // <-- Pastikan kurung kurawal penutup fungsi _pickImage() ada di sini
 
   Future<void> _prosesCetakPeriode(DateTime mulai, DateTime selesai) async {
     showDialog(

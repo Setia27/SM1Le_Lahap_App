@@ -62,7 +62,7 @@ class CameraService {
         originalBytes,
         minWidth: minCompressDimension,
         minHeight: minCompressDimension,
-        quality: 65,
+        quality: 55,
         format: CompressFormat.jpeg,
       );
 

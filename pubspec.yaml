@@ -2,7 +2,7 @@ name: agenda_tendik
 description: "Aplikasi SM1Le Lahap - SMAN 1 Lembang"
 publish_to: 'none'
 
-version: 1.0.2+7
+version: 1.0.2+8
 
 environment:
   sdk: ^3.13.7
@@ -19,6 +19,8 @@ dependencies:
   intl: ^0.19.0
   flutter_image_compress: ^2.5.1
   flutter_native_splash: ^2.4.4
+  crop_your_image: ^2.0.0
+  image: ^4.13.1
 
 dev_dependencies:
   flutter_test:

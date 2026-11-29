@@ -105,7 +105,7 @@ class PdfGenerator {
         },
         build: (pw.Context context) {
           return [
-            // 1. KOP RESMI SEKOLAH
+            // 1. KOP RESMI SEKOLAH (Hanya muncul di Halaman 1 karena di dalam build)
             pw.Row(
               crossAxisAlignment: pw.CrossAxisAlignment.center,
               children: [
@@ -178,9 +178,9 @@ class PdfGenerator {
             ),
             pw.SizedBox(height: 4),
             pw.Divider(thickness: 1.5),
-            pw.SizedBox(height: 6),
+            pw.SizedBox(height: 5),
 
-            // 2. JUDUL & IDENTITAS PETUGAS
+            // 2. JUDUL & IDENTITAS PETUGAS (Hanya di Halaman 1)
             pw.Center(
               child: pw.Text(
                 'REKAP LAPORAN KEGIATAN',
@@ -191,16 +191,15 @@ class PdfGenerator {
                 ),
               ),
             ),
-            pw.SizedBox(height: 6),
+            pw.SizedBox(height: 5),
             pw.Row(
               crossAxisAlignment: pw.CrossAxisAlignment.start,
               mainAxisAlignment: pw.MainAxisAlignment.spaceBetween,
               children: [
-                // Sisi Kiri: Nama & Username/NIP dengan titik dua sejajar
                 pw.Table(
                   columnWidths: {
-                    0: const pw.FixedColumnWidth(82), // Lebar label kiri
-                    1: const pw.FixedColumnWidth(10), // Lebar titik dua ':'
+                    0: const pw.FixedColumnWidth(82),
+                    1: const pw.FixedColumnWidth(10),
                   },
                   children: [
                     pw.TableRow(
@@ -243,74 +242,38 @@ class PdfGenerator {
                     ),
                   ],
                 ),
-
-                // Sisi Kanan: Tanggal / Periode
                 pw.Text(
                   'Tanggal / Periode : $teksPeriode',
                   style: const pw.TextStyle(fontSize: 9.5),
                 ),
               ],
             ),
-
             pw.SizedBox(height: 8),
 
-            // 3. DAFTAR KARTU TUGAS
-            ...barisTugasWidgets,
-
-            // Pengganti pw.Spacer() agar tidak error di MultiPage
-            pw.SizedBox(height: 20),
-
-            // 4. TANDA TANGAN PETUGAS (Dibungkus pw.Wrap agar utuh saat pindah halaman)
-            pw.Wrap(
-              children: [
-                pw.Row(
-                  mainAxisAlignment: pw.MainAxisAlignment.end,
-                  children: [
-                    pw.Column(
-                      crossAxisAlignment: pw.CrossAxisAlignment.center,
-                      children: [
-                        pw.Text(
-                          'Petugas Pelaksana,',
-                          style: const pw.TextStyle(fontSize: 9.5),
-                        ),
-                        pw.Container(
-                          height: 40,
-                          alignment: pw.Alignment.center,
-                          child: pw.Text(
-                            'TTD',
-                            style: pw.TextStyle(
-                              fontSize: 9,
-                              fontStyle: pw.FontStyle.italic,
-                              color: PdfColors.grey600,
-                            ),
-                          ),
-                        ),
-                        pw.Text(
-                          namaUser,
-                          style: pw.TextStyle(
-                            fontSize: 9.5,
-                            fontWeight: pw.FontWeight.bold,
-                            decoration: pw.TextDecoration.underline,
-                          ),
-                        ),
-                        pw.Text(
-                          'NIP. $nipUser',
-                          style: const pw.TextStyle(fontSize: 9),
-                        ),
-                      ],
-                    ),
-                  ],
-                ),
-              ],
-            ),
+            // 3. DAFTAR KEGIATAN (Halaman 1: 6 kotak, Halaman 2 dst: 8 kotak)
+            for (int i = 0; i < daftarCetak.length; i += 2) ...[
+              pw.Row(
+                crossAxisAlignment: pw.CrossAxisAlignment.start,
+                children: [
+                  pw.Expanded(child: _buildPdfTugasCard(i + 1, daftarCetak[i])),
+                  pw.SizedBox(width: 8),
+                  if (i + 1 < daftarCetak.length)
+                    pw.Expanded(
+                      child: _buildPdfTugasCard(i + 2, daftarCetak[i + 1]),
+                    )
+                  else
+                    pw.Expanded(child: pw.SizedBox()),
+                ],
+              ),
+              pw.SizedBox(height: 6),
+            ],
           ];
         },
       ),
     );
-    return pdf; // Kembalikan dokumen PDF yang sudah jadi
+    return pdf;
   }
 
-  // Helper tetap private (_) karena hanya dipakai di dalam file ini
   static pw.Widget _buildPdfTugasCard(int nomor, KegiatanItem item) {
     pw.MemoryImage? pdfFoto;
     if (item.fotoBytes != null) {
@@ -318,7 +281,7 @@ class PdfGenerator {
     }
 
     return pw.Container(
-      padding: const pw.EdgeInsets.all(6),
+      padding: const pw.EdgeInsets.all(5),
       decoration: pw.BoxDecoration(
         border: pw.Border.all(color: PdfColors.grey500, width: 0.8),
         borderRadius: const pw.BorderRadius.all(pw.Radius.circular(4)),
@@ -328,40 +291,44 @@ class PdfGenerator {
         children: [
           pw.Text(
             "Tugas ke-$nomor: ${item.namaKegiatan}",
-            style: pw.TextStyle(fontSize: 9.5, fontWeight: pw.FontWeight.bold),
+            style: pw.TextStyle(fontSize: 9, fontWeight: pw.FontWeight.bold),
             maxLines: 1,
             overflow: pw.TextOverflow.clip,
           ),
-          pw.SizedBox(height: 2),
+          pw.SizedBox(height: 1.5),
           pw.Text(
             "Waktu: ${item.waktuMulai} - ${item.waktuSelesai}",
-            style: const pw.TextStyle(fontSize: 8.5, color: PdfColors.grey800),
+            style: const pw.TextStyle(fontSize: 8, color: PdfColors.grey800),
           ),
-          pw.SizedBox(height: 2),
+          pw.SizedBox(height: 1.5),
           pw.Text(
             "Uraian: ${item.uraian}",
-            style: const pw.TextStyle(fontSize: 8.5),
+            style: const pw.TextStyle(fontSize: 8),
             maxLines: 2,
             overflow: pw.TextOverflow.clip,
           ),
-          pw.SizedBox(height: 4),
+          pw.SizedBox(height: 3),
           if (pdfFoto != null) ...[
             pw.Text(
               "Bukti Dokumentasi:",
-              style: pw.TextStyle(fontSize: 8, fontWeight: pw.FontWeight.bold),
+              style: pw.TextStyle(
+                fontSize: 7.5,
+                fontWeight: pw.FontWeight.bold,
+              ),
             ),
-            pw.SizedBox(height: 3),
+            pw.SizedBox(height: 2),
             pw.Center(
               child: pw.Image(
                 pdfFoto,
-                width: 210,
-                height: 100,
+                width: 245,
+                height: 125, // Tinggi 125 agar Halaman 1 muat 6 kotak & Halaman 2 muat 8 kotak
                 fit: pw.BoxFit.cover,
               ),
             ),
           ] else ...[
             pw.Container(
-              height: 40,
+              height:
+                  136, // Menyamai tinggi area foto + label Bukti Dokumentasi
               alignment: pw.Alignment.center,
               decoration: pw.BoxDecoration(
                 color: PdfColors.grey200,
